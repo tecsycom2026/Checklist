@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tecsycom v25 - Web Validator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts (Calibri fallback style) -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Estilos personalizados para simular los colores originales del Tkinter */
+    .color-cto { background-color: #E6B566; color: #1E293B; }
+    .color-default { background-color: #7CB342; color: #FFFFFF; }
+    .color-especial { background-color: #8E8E8E; color: #FFFFFF; }
+    
+    /* Efecto suave para transición de colores */
+    .checkbox-item {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col pb-8">
+
+  <!-- HEADER PRINCIPAL -->
+  <header class="bg-slate-800 border-b border-slate-700 shadow-lg sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center gap-3">
+        <div class="p-2 bg-emerald-600 rounded-lg text-white shadow-md">
+          <i class="fa-solid fa-square-check text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg md:text-xl text-emerald-400 tracking-wide">Tecsycom v25</h1>
+          <p class="text-xs text-slate-400">Adm. por Michell S.V &bull; Web Edition</p>
+        </div>
+      </div>
+      
+      <!-- Indicador de Técnico Activo -->
+      <div id="tecnico-display" class="bg-slate-950 border border-slate-700 rounded-lg px-4 py-1.5 flex items-center gap-2 min-w-[200px] max-w-full">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+        <span class="text-xs text-slate-400 mr-1 font-bold">TÉCNICO:</span>
+        <span id="txt-tecnico-label" class="text-xs md:text-sm font-bold text-amber-500 truncate">S/N Detectado</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-5xl mx-auto px-4 mt-6 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- COLUMNA IZQUIERDA: CHECKLIST & POTENCIAS (5/12 COLS EN LG) -->
+    <section class="lg:col-span-5 flex flex-col gap-5">
+      
+      <!-- BLOQUE DE EVIDENCIAS -->
+      <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-md">
+        <h2 class="text-md font-bold text-slate-300 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-emerald-500"></i> Evidencias Requeridas
+        </h2>
+        
+        <!-- Checklist interactivo -->
+        <div class="space-y-2 max-h-[360px] overflow-y-auto pr-1" id="checklist-container">
+          <!-- Renderizado dinámicamente desde JS para mantener la consistencia con el original -->
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-700/60 flex justify-between items-center text-xs text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#E6B566] inline-block"></span> CTO</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#7CB342] inline-block"></span> Standard</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#8E8E8E] inline-block"></span> Especial</span>
+        </div>
+      </div>
+
+      <!-- PARÁMETROS DE POTENCIA -->
+      <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-md">
+        <h2 class="text-md font-bold text-slate-300 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-chart-simple text-emerald-500"></i> Parámetros Ópticos (dBm)
+        </h2>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5">Potencia CTO</label>
+            <div class="relative">
+              <input type="number" id="input-pot-cto" step="0.01" placeholder="Ej: 21.3" 
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-100 placeholder-slate-600">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-500 font-bold">dBm</span>
+            </div>
+            <div id="badge-pot-cto" class="text-[10px] text-center font-bold mt-1.5 py-0.5 px-2 rounded hidden"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5">Potencia ONT</label>
+            <div class="relative">
+              <input type="number" id="input-pot-ont" step="0.01" placeholder="Ej: 23.5" 
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-100 placeholder-slate-600">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-500 font-bold">dBm</span>
+            </div>
+            <div id="badge-pot-ont" class="text-[10px] text-center font-bold mt-1.5 py-0.5 px-2 rounded hidden"></div>
+          </div>
+        </div>
+
+        <!-- Degradación Calculada -->
+        <div class="mt-4 bg-slate-900/60 rounded-lg p-3 border border-slate-700/50">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-semibold text-slate-400">Degradación:</span>
+            <span id="txt-degradacion-valor" class="text-sm font-extrabold text-slate-200">-- dBm</span>
+          </div>
+          <p id="txt-degradacion-comentario" class="text-xs text-slate-500 mt-1.5 italic leading-relaxed">Ingrese ambas potencias para calcular la atenuación de la fibra.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: TEXTO PRINCIPAL & DETALLES (7/12 COLS EN LG) -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+      
+      <!-- TEXTO PRINCIPAL DE LA PLANTILLA -->
+      <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-md flex flex-col h-full min-h-[400px]">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-md font-bold text-slate-300 flex items-center gap-2">
+            <i class="fa-solid fa-paste text-emerald-500"></i> Plantilla de Instalación
+          </h2>
+          <button onclick="copiarPlantillaEjemplo()" class="text-xs text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Pegar Ejemplo
+          </button>
+        </div>
+        
+        <div class="flex-grow flex flex-col">
+          <textarea id="text-main" placeholder="Pegue la plantilla copiada de Telegram o WhatsApp aquí para el autocompletado y validación automatizada..."
+            class="w-full flex-grow min-h-[220px] bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs md:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-200 resize-none leading-relaxed uppercase placeholder-slate-600"></textarea>
+        </div>
+
+        <!-- Inputs Extraídos en Tiempo Real -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">SN ONT</label>
+            <input type="text" id="input-sn-ont" class="w-full bg-slate-900 border border-slate-700 rounded-lg py-1.5 px-3 text-xs font-mono uppercase focus:ring-1 focus:ring-emerald-500 text-slate-200">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">ID ONT</label>
+            <input type="text" id="input-id-ont" class="w-full bg-slate-900 border border-slate-700 rounded-lg py-1.5 px-3 text-xs font-mono uppercase focus:ring-1 focus:ring-emerald-500 text-slate-200">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Mesh MAC</label>
+            <input type="text" id="input-mesh-mac" class="w-full bg-slate-900 border border-slate-700 rounded-lg py-1.5 px-3 text-xs font-mono uppercase focus:ring-1 focus:ring-emerald-500 text-slate-200">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Mesh SN</label>
+            <input type="text" id="input-mesh-sn" class="w-full bg-slate-900 border border-slate-700 rounded-lg py-1.5 px-3 text-xs font-mono uppercase focus:ring-1 focus:ring-emerald-500 text-slate-200">
+          </div>
+        </div>
+
+        <!-- Validadores de Velocidad y Cable Drop -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-700/60">
+          <!-- Velocidad máxima -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Velocidad Mínima Garantizada</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="input-speed-max" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg py-1.5 px-3 text-xs text-emerald-400 font-bold" value="S/N Plan">
+              <select id="select-porcentaje" class="bg-slate-900 border border-slate-700 rounded-lg py-1.5 px-2 text-xs text-slate-300 focus:outline-none">
+                <option value="0.70">70%</option>
+                <option value="0.75">75%</option>
+                <option value="0.80">80%</option>
+                <option value="0.85">85%</option>
+                <option value="0.90">90%</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Validador Cable Drop -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Validador Cable Drop (Diferencia)</label>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="input-drop-ini" placeholder="Inicio" class="w-16 bg-slate-900 border border-slate-700 rounded-lg py-1.5 px-2 text-xs text-center text-slate-200">
+              <span class="text-slate-600 text-xs">-</span>
+              <input type="number" id="input-drop-fin" placeholder="Fin" class="w-16 bg-slate-900 border border-slate-700 rounded-lg py-1.5 px-2 text-xs text-center text-slate-200">
+              <span class="text-slate-600 text-xs">=</span>
+              <div id="badge-drop-resultado" class="flex-grow bg-slate-950 border border-slate-800 rounded-lg py-1.5 px-2 text-xs font-bold text-center text-slate-400">
+                0 m
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA DE PROGRESO INFERIOR COMPACTA -->
+  <footer class="max-w-5xl mx-auto px-4 mt-6 w-full sticky bottom-2 z-40">
+    <div class="bg-slate-800/95 backdrop-blur-md rounded-2xl p-4 border border-slate-700 shadow-2xl flex flex-col md:flex-row gap-4 items-center justify-between">
+      
+      <!-- Progreso -->
+      <div class="w-full md:w-1/3 flex items-center gap-3">
+        <span id="lbl-progreso-porcentaje" class="text-sm font-bold text-emerald-400 whitespace-nowrap">Progreso: 0%</span>
+        <div class="w-full bg-slate-950 rounded-full h-3 overflow-hidden border border-slate-800">
+          <div id="bar-progreso" class="bg-emerald-500 h-full w-[0%] transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- Acciones de control -->
+      <div class="w-full md:w-auto flex flex-wrap gap-2 justify-end">
+        <button onclick="copiarFaltantes()" class="flex-1 md:flex-none bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold px-3 py-2 rounded-lg text-xs transition duration-150 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-copy"></i> Evidencias F.
+        </button>
+        <button onclick="limpiarTodo()" class="flex-1 md:flex-none bg-slate-700 hover:bg-red-950/40 text-slate-300 hover:text-red-400 border border-transparent hover:border-red-900/40 font-semibold px-3 py-2 rounded-lg text-xs transition duration-150 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-eraser"></i> Limpiar
+        </button>
+        <button onclick="abrirModalConfiguracion()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold px-3 py-2 rounded-lg text-xs transition duration-150 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-gears"></i> Config
+        </button>
+        <button onclick="abrirModalIncidencia()" class="flex-1 md:flex-none bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-2 rounded-lg text-xs transition duration-150 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation"></i> SC / SF
+        </button>
+        <button id="btn-notificar" onclick="enviarTelegramRechazo()" class="flex-1 md:flex-none bg-red-600 hover:bg-red-500 text-white font-bold px-4 py-2 rounded-lg text-xs transition duration-150 flex items-center justify-center gap-1.5 shadow-md shadow-red-900/30">
+          <i class="fa-solid fa-bell"></i> Notificar
+        </button>
+        <button onclick="guardarFichaGoogleSheets()" class="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2 rounded-lg text-xs transition duration-150 flex items-center justify-center gap-1.5 shadow-md shadow-emerald-900/30">
+          <i class="fa-solid fa-floppy-disk"></i> Guardar Ficha
+        </button>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- MODAL: REPORTAR SIN COBERTURA / SIN FACILIDADES -->
+  <div id="modal-incidencia" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-slate-800 rounded-2xl max-w-md w-full border border-slate-700 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-amber-600 px-5 py-4 flex justify-between items-center text-white">
+        <h3 class="font-bold flex items-center gap-2 text-md">
+          <i class="fa-solid fa-map-location-dot"></i> Registrar Incidencia (SC / SF)
+        </h3>
+        <button onclick="cerrarModalIncidencia()" class="text-white hover:text-amber-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5">Tipo de Incidencia</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 bg-slate-900 p-2.5 rounded-lg border border-slate-700 cursor-pointer hover:bg-slate-850">
+              <input type="radio" name="incidencia-tipo" value="SIN_COBERTURA" checked class="text-emerald-500 focus:ring-0">
+              <span class="text-xs font-bold text-slate-300">Sin Cobertura</span>
+            </label>
+            <label class="flex items-center gap-2 bg-slate-900 p-2.5 rounded-lg border border-slate-700 cursor-pointer hover:bg-slate-850">
+              <input type="radio" name="incidencia-tipo" value="SIN_FACILIDADES" class="text-emerald-500 focus:ring-0">
+              <span class="text-xs font-bold text-slate-300">Sin Facilidades</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Coordenadas (Lat, Lon)</label>
+          <input type="text" id="inc-coordenadas" oninput="procesarCoordenadasExtraidas(this.value)" placeholder="Pegar aquí: -12.0463, -77.0427"
+            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-xs text-slate-200 focus:ring-1 focus:ring-amber-500 focus:outline-none">
+          <span class="text-[10px] text-slate-500 mt-1 block">Puedes pegar directamente el par ordenado latitud,longitud.</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Latitud</label>
+            <input type="text" id="inc-latitud" readonly class="w-full bg-slate-950 border border-slate-850 rounded-lg py-2 px-3 text-xs text-slate-300">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Longitud</label>
+            <input type="text" id="inc-longitud" readonly class="w-full bg-slate-950 border border-slate-850 rounded-lg py-2 px-3 text-xs text-slate-300">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Observaciones</label>
+          <textarea id="inc-observaciones" rows="3" placeholder="Detalle técnico de la incidencia..."
+            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200 focus:ring-1 focus:ring-amber-500 focus:outline-none resize-none"></textarea>
+        </div>
+      </div>
+      <div class="bg-slate-900/60 p-4 border-t border-slate-700/60 flex justify-end gap-2">
+        <button onclick="cerrarModalIncidencia()" class="bg-slate-800 text-slate-300 font-bold px-4 py-2 rounded-lg text-xs hover:bg-slate-750 transition">Cancelar</button>
+        <button onclick="guardarIncidencia()" class="bg-amber-600 text-white font-bold px-5 py-2 rounded-lg text-xs hover:bg-amber-500 transition shadow-lg shadow-amber-950/20">Guardar Incidencia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN E INSTRUCCIONES GOOGLE SHEETS -->
+  <div id="modal-configuracion" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-slate-800 rounded-2xl max-w-xl w-full border border-slate-700 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-slate-900 px-5 py-4 flex justify-between items-center border-b border-slate-700">
+        <h3 class="font-bold flex items-center gap-2 text-md text-slate-200">
+          <i class="fa-solid fa-gears text-emerald-500"></i> Configuración de Integración
+        </h3>
+        <button onclick="cerrarModalConfiguracion()" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[480px] overflow-y-auto">
+        
+        <!-- Alertas y credenciales -->
+        <div class="bg-amber-950/30 border border-amber-800/40 rounded-xl p-3 text-xs text-amber-200/90 leading-relaxed">
+          <p class="font-semibold mb-1"><i class="fa-solid fa-circle-exclamation mr-1 text-amber-400"></i> Nota Importante sobre Google Sheets:</p>
+          Las aplicaciones web de navegador no deben exponer credenciales JSON de Google Cloud directamente. En su lugar, utiliza un puente seguro y gratuito mediante **Google Apps Script**. ¡Se configura en 1 minuto!
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Web App URL de Google Apps Script (Recomendado)</label>
+            <input type="url" id="cfg-appscript-url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-xs text-emerald-400 font-mono focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">ID del Spreadsheet principal de Google Sheets</label>
+            <input type="text" id="cfg-sheet-id" placeholder="11Ckd1-xUm9sIDeXNy2pO2Re7YJnHVqNunIeS-wqDONU"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-xs text-slate-200 font-mono focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Telegram Bot Token</label>
+            <input type="text" id="cfg-telegram-token" placeholder="Tu Bot Token"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-xs text-slate-200 font-mono focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Instrucciones paso a paso -->
+        <div class="pt-2 border-t border-slate-700/60">
+          <button onclick="toggleInstruccionesAppsScript()" class="w-full flex justify-between items-center text-xs font-bold text-slate-300 hover:text-emerald-400 py-1 transition">
+            <span>¿Cómo crear el puente de Google Apps Script? (Paso a Paso)</span>
+            <i id="inst-arrow" class="fa-solid fa-chevron-down transition-transform duration-200"></i>
+          </button>
+          
+          <div id="inst-detalle" class="hidden mt-3 space-y-3 text-xs text-slate-300 leading-relaxed bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+            <ol class="list-decimal pl-4 space-y-2">
+              <li>Abre tu Google Sheet de destino.</li>
+              <li>En el menú superior, ve a <strong>Extensiones &gt; Apps Script</strong>.</li>
+              <li>Borra todo el código del editor y pega el siguiente script:</li>
+            </ol>
+            
+            <pre class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-[10px] font-mono text-emerald-300 overflow-x-auto max-h-[160px] whitespace-pre">
+function doPost(e) {
+  try {
+    var params = JSON.parse(e.postData.contents);
+    var sheetId = params.sheetId;
+    var sheetName = params.sheetName;
+    var rowData = params.data;
+    
+    var doc = SpreadsheetApp.openById(sheetId);
+    var sheet = doc.getSheetByName(sheetName);
+    
+    if (!sheet) {
+      sheet = doc.insertSheet(sheetName);
+      if (sheetName === "RECHAZADO") {
+        sheet.appendRow(["FECHA", "CODIGO", "CLIENTE", "DNI", "TECNICO", "USUARIO", "SUB_ESTADO", "CONDICION"]);
+      } else if (sheetName === "SIN_COBERTURA" || sheetName === "SIN_FACILIDADES") {
+        sheet.appendRow(["NOMBRE_MARCADOR", "LONGITUD", "LATITUD", "OBSERVACIONES"]);
+      } else {
+        sheet.appendRow(["CODIGO", "CLIENTE", "DNI", "PLAN", "CTO", "PUERTO", "P_CTO", "P_ONT", "DEGRADACION", "SN_ONT", "ID_ONT", "MESH_MAC", "MESH_SN", "TECNICO", "USUARIO", "FECHA"]);
+      }
+    }
+    
+    sheet.appendRow(rowData);
+    return ContentService.createTextOutput(JSON.stringify({status: "success"}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({status: "error", message: error.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+            
+            <ol start="4" class="list-decimal pl-4 space-y-2">
+              <li>Haz clic en <strong>Implementar &gt; Nueva implementación</strong> (esquina superior derecha).</li>
+              <li>Elige tipo: <strong>Aplicación web</strong>.</li>
+              <li>En "Quién tiene acceso", selecciona <strong>Cualquiera</strong> (esencial para que reciba datos del validador) y presiona "Implementar".</li>
+              <li>Copia la <strong>URL de la aplicación web</strong> generada y pégala en el campo de arriba.</li>
+            </ol>
+          </div>
+        </div>
+
+      </div>
+      <div class="bg-slate-900/60 p-4 border-t border-slate-700/60 flex justify-end gap-2">
+        <button onclick="guardarConfiguracion()" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-lg text-xs hover:bg-emerald-500 transition shadow-lg shadow-emerald-950/20">Guardar Cambios de Configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIONES TOAST (Reemplazo para Alert/Confirm de iframe) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- LÓGICA DE LA APLICACIÓN -->
+  <script>
+    // === CONFIGURACIONES PREDETERMINADAS E INICIALIZACIÓN ===
+    const DEFAULT_CONFIGS = {
+      sheetId: "11Ckd1-xUm9sIDeXNy2pO2Re7YJnHVqNunIeS-wqDONU",
+      worksheetName: "Data",
+      telegramToken: "7436379801:AAE05wUAVh3Ll_olxXMBHUvZMk9QEcXEbSY",
+      appscriptUrl: "", // URL del puente Apps Script si se implementa
+    };
+
+    // Datos estáticos basados en el código original de Python
+    const RANGO_MIN = -50;
+    const RANGO_MAX = 50;
+    const CTO_LIMITE = -23.50;
+    const ONT_LIMITE = -25.50;
+    const DEGRADACION_MAX = 2.5;
+    const DEGRADACION_MIN = -2.5;
+
+    // Lista ordenada de evidencias idéntica al script original
+    const ITEMS_EVIDENCIA = [
+      { name: "Foto CTO cerrado", type: "cto" },
+      { name: "Foto CTO abierta", type: "cto" },
+      { name: "Foto Reserva", type: "cto" },
+      { name: "F.Potencia en CTO", type: "cto" },
+      { name: "Foto Cintillo", type: "cto" },
+      { name: "F.Potencia en Roseta", type: "default" },
+      { name: "F.Ubi. ONT + Roseta", type: "default" },
+      { name: "Foto de la SN", type: "default" },
+      { name: "Foto de SpeedTest", type: "default" },
+      { name: "Foto del BOT", type: "default" },
+      { name: "Foto Conf. WLAN", type: "default" },
+      { name: "Foto del Acta", type: "default" },
+      { name: "Foto Drop Inicio-Fin", type: "especial" },
+      { name: "Foto Mesh", type: "especial" }
+    ];
+
+    // Simulación del mapeo de Técnicos a sus IDs de Grupo de Telegram (para simular de forma autónoma)
+    const TECNICOS_GRUPO_MOCK = {
+      "JUAN PEREZ": "-1001234567890",
+      "CARLOS GOMEZ": "-1009876543210",
+      "MICHELL SAAVEDRA": "-1005544332211"
+    };
+
+    // Variables de Estado de la Sesión
+    let state = {
+      evidencias: {}, // { "Foto Reserva": false, ... }
+      extraidos: {
+        codigo: "", cliente: "", dni: "", plan: "", cto: "", puerto: "",
+        sn_ont: "", id_ont: "", tecnico: "", mesh_mac: "", mesh_sn: "", metraje: ""
+      },
+      potenciaCto: null,
+      potenciaOnt: null,
+      degradacion: null,
+      dropIni: null,
+      dropFin: null
+    };
+
+    // === INICIALIZACIÓN AL CARGAR LA PÁGINA ===
+    window.addEventListener('DOMContentLoaded', () => {
+      inicializarConfiguraciones();
+      renderChecklist();
+      setupEventListeners();
+      actualizarProgreso();
+    });
+
+    // Cargar configuraciones del LocalStorage o usar predeterminados
+    function inicializarConfiguraciones() {
+      if (!localStorage.getItem('validador_config')) {
+        localStorage.setItem('validador_config', JSON.stringify(DEFAULT_CONFIGS));
+      }
+      // Inicializar estado de evidencias
+      ITEMS_EVIDENCIA.forEach(item => {
+        state.evidencias[item.name] = false;
+      });
+    }
+
+    // Obtener configuración activa
+    function getConfigs() {
+      try {
+        return JSON.parse(localStorage.getItem('validador_config')) || DEFAULT_CONFIGS;
+      } catch (e) {
+        return DEFAULT_CONFIGS;
+      }
+    }
+
+    // === RENDERIZACIÓN INTERACTIVA ===
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = '';
+
+      ITEMS_EVIDENCIA.forEach((item, index) => {
+        let bgStyle = '';
+        if (item.type === 'cto') {
+          bgStyle = 'border-l-4 border-amber-500 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20';
+        } else if (item.type === 'especial') {
+          bgStyle = 'border-l-4 border-slate-500 bg-slate-500/10 text-slate-300 hover:bg-slate-500/20';
+        } else {
+          bgStyle = 'border-l-4 border-emerald-500 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20';
+        }
+
+        const div = document.createElement('div');
+        div.className = `checkbox-item flex items-center justify-between p-2.5 rounded-lg border border-slate-700/60 ${bgStyle} select-none cursor-pointer`;
+        div.setAttribute('data-item', item.name);
+        
+        // Al hacer clic en cualquier parte de la fila, alterna el estado
+        div.addEventListener('click', (e) => {
+          if (e.target.type !== 'checkbox') {
+            const checkbox = div.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            toggleEvidencia(item.name, checkbox.checked);
+          }
+        });
+
+        div.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-semibold leading-none">${item.name}</span>
+          </div>
+          <input type="checkbox" id="chk-${index}" 
+            class="w-4 h-4 rounded text-emerald-500 bg-slate-900 border-slate-600 focus:ring-emerald-500 focus:ring-offset-slate-800 focus:ring-2"
+            onchange="toggleEvidencia('${item.name}', this.checked)">
+        `;
+
+        container.appendChild(div);
+      });
+    }
+
+    // Alternar el estilo del elemento de evidencia al marcar/desmarcar
+    function toggleEvidencia(itemName, isChecked) {
+      state.evidencias[itemName] = isChecked;
+      const element = document.querySelector(`[data-item="${itemName}"]`);
+      
+      if (isChecked) {
+        element.classList.remove('bg-amber-500/10', 'bg-slate-500/10', 'bg-emerald-500/10');
+        element.classList.add('bg-slate-950/70', 'border-slate-800', 'text-slate-500', 'line-through');
+      } else {
+        element.classList.remove('bg-slate-950/70', 'border-slate-800', 'text-slate-500', 'line-through');
+        
+        // Reestablecer estilo original
+        const itemObj = ITEMS_EVIDENCIA.find(i => i.name === itemName);
+        if (itemObj.type === 'cto') {
+          element.classList.add('bg-amber-500/10', 'text-amber-200');
+        } else if (itemObj.type === 'especial') {
+          element.classList.add('bg-slate-500/10', 'text-slate-300');
+        } else {
+          element.classList.add('bg-emerald-500/10', 'text-emerald-200');
+        }
+      }
+      actualizarProgreso();
+    }
+
+    // === LISTENERS Y ENTRADA DE DATOS ===
+    function setupEventListeners() {
+      const textMain = document.getElementById('text-main');
+      const inputPotCto = document.getElementById('input-pot-cto');
+      const inputPotOnt = document.getElementById('input-pot-ont');
+      const dropIni = document.getElementById('input-drop-ini');
+      const dropFin = document.getElementById('input-drop-fin');
+      const selectPorcentaje = document.getElementById('select-porcentaje');
+
+      // Monitoreo en tiempo real del textarea principal
+      textMain.addEventListener('input', (e) => {
+        // Forzar mayúsculas
+        const caretPos = e.target.selectionStart;
+        e.target.value = e.target.value.toUpperCase();
+        e.target.setSelectionRange(caretPos, caretPos);
+
+        parsearPlantilla(e.target.value);
+        actualizarProgreso();
+      });
+
+      // Cálculo interactivo de potencias
+      inputPotCto.addEventListener('input', () => { calcularDegradacion(); });
+      inputPotOnt.addEventListener('input', () => { calcularDegradacion(); });
+
+      // Cálculo interactivo de cable drop
+      dropIni.addEventListener('input', () => { calcularDiferenciaDrop(); });
+      dropFin.addEventListener('input', () => { calcularDiferenciaDrop(); });
+
+      // Selector de porcentaje de velocidad
+      selectPorcentaje.addEventListener('change', () => {
+        recalcularVelocidadGarantizada();
+      });
+    }
+
+    // === PROCESAMIENTO DE TEXTO (PARSER INTELIGENTE) ===
+    function parsearPlantilla(texto) {
+      if (!texto) return;
+
+      const lineas = texto.split('\n');
+      
+      // Reset de campos extraídos
+      Object.keys(state.extraidos).forEach(key => state.extraidos[key] = "");
+
+      lineas.forEach(linea => {
+        const ln = linea.trim();
+        const upperLn = ln.toUpperCase();
+
+        if (upperLn.startsWith("CODIGO:")) {
+          state.extraidos.codigo = ln.split("CODIGO:")[1].trim();
+        }
+        else if (upperLn.startsWith("CLIENTE:")) {
+          state.extraidos.cliente = ln.split("CLIENTE:")[1].trim();
+        }
+        else if (upperLn.startsWith("DNI:")) {
+          state.extraidos.dni = ln.split("DNI:")[1].trim();
+        }
+        else if (upperLn.startsWith("PLAN CONTRATADO:")) {
+          state.extraidos.plan = ln.split("PLAN CONTRATADO:")[1].trim();
+        }
+        else if (upperLn.startsWith("CTO:") && !upperLn.includes("POTENCIA DE LA CTO")) {
+          state.extraidos.cto = ln.split("CTO:")[1].trim();
+        }
+        else if (upperLn.startsWith("PUERTO:")) {
+          state.extraidos.puerto = ln.split("PUERTO:")[1].trim();
+        }
+        else if (upperLn.startsWith("SN DE LA ONT:")) {
+          state.extraidos.sn_ont = ln.split("SN DE LA ONT:")[1].trim();
+        }
+        else if (upperLn.startsWith("ID DE LA ONT:")) {
+          // Extraer ID y normalizar quedándonos con la primera palabra
+          const rawId = ln.split("ID DE LA ONT:")[1].trim();
+          state.extraidos.id_ont = rawId.split(/\s+/)[0];
+        }
+        else if (upperLn.startsWith("MESH MAC:")) {
+          state.extraidos.mesh_mac = ln.split("MESH MAC:")[1].trim();
+        }
+        else if (upperLn.startsWith("MESH SN:")) {
+          state.extraidos.mesh_sn = ln.split("MESH SN:")[1].trim();
+        }
+        else if (upperLn.startsWith("METRAJE:")) {
+          state.extraidos.metraje = ln.split("METRAJE:")[1].trim();
+        }
+        else if (upperLn.startsWith("TECNICO:")) {
+          state.extraidos.tecnico = ln.split("TECNICO:")[1].trim();
+        }
+      });
+
+      // Rellenar dinámicamente los campos de texto auxiliares
+      actualizarCamposAuxiliares();
+    }
+
+    function actualizarCamposAuxiliares() {
+      // Nombre técnico
+      const lblTecnico = document.getElementById('txt-tecnico-label');
+      if (state.extraidos.tecnico) {
+        lblTecnico.textContent = state.extraidos.tecnico;
+      } else {
+        lblTecnico.textContent = "S/N Detectado";
+      }
+
+      // SN ONT
+      const inputSn = document.getElementById('input-sn-ont');
+      if (state.extraidos.sn_ont && inputSn.value !== state.extraidos.sn_ont) {
+        inputSn.value = state.extraidos.sn_ont;
+      }
+
+      // ID ONT
+      const inputId = document.getElementById('input-id-ont');
+      if (state.extraidos.id_ont && inputId.value !== state.extraidos.id_ont) {
+        inputId.value = state.extraidos.id_ont;
+      }
+
+      // Mesh MAC y SN
+      const inputMeshMac = document.getElementById('input-mesh-mac');
+      if (state.extraidos.mesh_mac && inputMeshMac.value !== state.extraidos.mesh_mac) {
+        inputMeshMac.value = state.extraidos.mesh_mac;
+      }
+      const inputMeshSn = document.getElementById('input-mesh-sn');
+      if (state.extraidos.mesh_sn && inputMeshSn.value !== state.extraidos.mesh_sn) {
+        inputMeshSn.value = state.extraidos.mesh_sn;
+      }
+
+      // Recalcular Velocidades y Drop
+      recalcularVelocidadGarantizada();
+      calcularDiferenciaDrop();
+    }
+
+    // === CÁLCULO DE VELOCIDAD MÍNIMA GARANTIZADA ===
+    function recalcularVelocidadGarantizada() {
+      const planStr = state.extraidos.plan || "";
+      const selectPorcentaje = document.getElementById('select-porcentaje');
+      const inputSpeedMax = document.getElementById('input-speed-max');
+      const factor = parseFloat(selectPorcentaje.value);
+
+      let velocidadPlan = 0;
+      if (planStr.includes("600")) velocidadPlan = 600;
+      else if (planStr.includes("300")) velocidadPlan = 300;
+      else if (planStr.includes("200")) velocidadPlan = 200;
+      else if (planStr.includes("100")) velocidadPlan = 100;
+
+      if (velocidadPlan > 0) {
+        const velGarantizada = Math.floor(velocidadPlan * factor);
+        inputSpeedMax.value = `${velGarantizada} Mbps`;
+      } else {
+        inputSpeedMax.value = "S/N Plan";
+      }
+    }
+
+    // === CÁLCULO DE LA DEGRADACIÓN ÓPTICA ===
+    function calcularDegradacion() {
+      const rawCto = document.getElementById('input-pot-cto').value.trim();
+      const rawOnt = document.getElementById('input-pot-ont').value.trim();
+
+      const badgeCto = document.getElementById('badge-pot-cto');
+      const badgeOnt = document.getElementById('badge-pot-ont');
+      const txtDegValor = document.getElementById('txt-degradacion-valor');
+      const txtDegComentario = document.getElementById('txt-degradacion-comentario');
+
+      // Validar si están vacíos
+      if (!rawCto || !rawOnt) {
+        badgeCto.classList.add('hidden');
+        badgeOnt.classList.add('hidden');
+        txtDegValor.textContent = "-- dBm";
+        txtDegComentario.textContent = "Ingrese ambas potencias para calcular la atenuación de la fibra.";
+        txtDegComentario.className = "text-xs text-slate-500 mt-1.5 italic leading-relaxed";
+        
+        // Auto check/uncheck de evidencias de potencia
+        setCheckByItemName("F.Potencia en CTO", !!rawCto);
+        return;
+      }
+
+      // El original en Python multiplica por -1 para manejar los dBm de manera absoluta/positiva internamente
+      // p_cto_val = float(pot_cto_text) * -1
+      const potCto = parseFloat(rawCto) * -1;
+      const potOnt = parseFloat(rawOnt) * -1;
+
+      // Actualizar auto-check de checklist al ingresar los valores de potencia
+      setCheckByItemName("F.Potencia en CTO", true);
+      setCheckByItemName("F.Potencia en Roseta", true);
+
+      // --- VALIDACIONES DE POTENCIA CTO ---
+      badgeCto.classList.remove('hidden');
+      if (potCto < CTO_LIMITE) {
+        badgeCto.textContent = "BAJO LÍMITE (PELIGRO)";
+        badgeCto.className = "text-[10px] text-center font-bold mt-1.5 py-0.5 px-2 rounded bg-red-600 text-white animate-pulse";
+        mostrarToast("Advertencia CTO", `La potencia en CTO (${potCto} dBm) está por debajo del límite ${CTO_LIMITE} dBm`, "warn");
+      } else if (potCto <= -20) {
+        badgeCto.textContent = "ESTABLE (MEDIO)";
+        badgeCto.className = "text-[10px] text-center font-bold mt-1.5 py-0.5 px-2 rounded bg-amber-600 text-white";
+      } else {
+        badgeCto.textContent = "EXCELENTE OPTIMIZADO";
+        badgeCto.className = "text-[10px] text-center font-bold mt-1.5 py-0.5 px-2 rounded bg-emerald-600 text-white";
+      }
+
+      // --- VALIDACIONES DE POTENCIA ONT ---
+      badgeOnt.classList.remove('hidden');
+      if (potOnt < ONT_LIMITE) {
+        badgeOnt.textContent = "BAJO LÍMITE (PELIGRO)";
+        badgeOnt.className = "text-[10px] text-center font-bold mt-1.5 py-0.5 px-2 rounded bg-red-600 text-white animate-pulse";
+        mostrarToast("Advertencia ONT", `La potencia en ONT (${potOnt} dBm) está por debajo del límite ${ONT_LIMITE} dBm`, "warn");
+      } else if (potOnt <= -21) {
+        badgeOnt.textContent = "ESTABLE (MEDIO)";
+        badgeOnt.className = "text-[10px] text-center font-bold mt-1.5 py-0.5 px-2 rounded bg-amber-600 text-white";
+      } else {
+        badgeOnt.textContent = "EXCELENTE OPTIMIZADO";
+        badgeOnt.className = "text-[10px] text-center font-bold mt-1.5 py-0.5 px-2 rounded bg-emerald-600 text-white";
+      }
+
+      // Validar rango lógico global
+      if (!(RANGO_MIN <= potCto && potCto <= RANGO_MAX) || !(RANGO_MIN <= potOnt && potOnt <= RANGO_MAX)) {
+        txtDegValor.textContent = "VALOR ERRÓNEO";
+        txtDegComentario.textContent = `Los valores absolutos deben estar entre ${RANGO_MIN} y ${RANGO_MAX} dBm.`;
+        txtDegComentario.className = "text-xs text-red-400 mt-1.5 font-bold";
+        return;
+      }
+
+      // Control de anomalía física: ONT no puede recibir más potencia que la CTO emisora
+      if (potOnt >= potCto) {
+        txtDegValor.textContent = "INCOHERENCIA";
+        txtDegComentario.textContent = `Error: Potencia en ONT (${potOnt} dBm) indica menor pérdida que la CTO (${potCto} dBm).`;
+        txtDegComentario.className = "text-xs text-red-400 mt-1.5 font-bold";
+        return;
+      }
+
+      // Cálculo de Degradación (P_CTO - P_ONT)
+      const degradacion = parseFloat((potCto - potOnt).toFixed(2));
+      txtDegValor.textContent = `${degradacion} dBm`;
+
+      if (degradacion > DEGRADACION_MAX || degradacion < DEGRADACION_MIN) {
+        txtDegComentario.textContent = `Advertencia: La degradación excede +/-2.5 dBm. Se necesitan acciones correctivas en empalme o conectores.`;
+        txtDegComentario.className = "text-xs text-amber-400 mt-1.5 font-semibold";
+      } else {
+        txtDegComentario.textContent = `Felicidades: La degradación óptica de la instalación está en un rango seguro y óptimo.`;
+        txtDegComentario.className = "text-xs text-emerald-400 mt-1.5 font-semibold";
+      }
+
+      actualizarProgreso();
+    }
+
+    // Auxiliar para premarcar elementos de checklist del UI
+    function setCheckByItemName(name, val) {
+      const idx = ITEMS_EVIDENCIA.findIndex(item => item.name === name);
+      if (idx !== -1) {
+        const checkbox = document.getElementById(`chk-${idx}`);
+        if (checkbox && checkbox.checked !== val) {
+          checkbox.checked = val;
+          toggleEvidencia(name, val);
+        }
+      }
+    }
+
+    // === CÁLCULO E INFERENCIA DE DIFERENCIA EN CABLE DROP ===
+    function calcularDiferenciaDrop() {
+      const iniRaw = document.getElementById('input-drop-ini').value.trim();
+      const finRaw = document.getElementById('input-drop-fin').value.trim();
+      const badgeDrop = document.getElementById('badge-drop-resultado');
+
+      if (!iniRaw || !finRaw) {
+        badgeDrop.textContent = "0 m";
+        badgeDrop.className = "flex-grow bg-slate-950 border border-slate-800 rounded-lg py-1.5 px-2 text-xs font-bold text-center text-slate-400";
+        setCheckByItemName("Foto Drop Inicio-Fin", false);
+        return;
+      }
+
+      const ini = parseFloat(iniRaw);
+      const fin = parseFloat(finRaw);
+      const diff = Math.abs(fin - ini);
+      const diffStr = Number.isInteger(diff) ? diff.toString() : diff.toFixed(2);
+
+      // Tratar de extraer metraje numérico de la plantilla (Ej: "METRAJE: 150 METROS" -> 150)
+      let metrajePlantilla = null;
+      if (state.extraidos.metraje) {
+        const match = state.extraidos.metraje.match(/\d+/);
+        if (match) {
+          metrajePlantilla = parseFloat(match[0]);
+        }
+      }
+
+      if (metrajePlantilla !== null) {
+        if (diff === metrajePlantilla) {
+          badgeDrop.textContent = `${diffStr} m - COINCIDE (OK)`;
+          badgeDrop.className = "flex-grow bg-emerald-950/80 border border-emerald-800 rounded-lg py-1.5 px-2 text-xs font-bold text-center text-emerald-400";
+          setCheckByItemName("Foto Drop Inicio-Fin", true);
+        } else {
+          badgeDrop.textContent = `${diffStr} m - DISCREPANCIA`;
+          badgeDrop.className = "flex-grow bg-red-950/80 border border-red-800 rounded-lg py-1.5 px-2 text-xs font-bold text-center text-red-400 animate-pulse";
+          setCheckByItemName("Foto Drop Inicio-Fin", false);
+        }
+      } else {
+        badgeDrop.textContent = `${diffStr} m`;
+        badgeDrop.className = "flex-grow bg-slate-900 border border-slate-700 rounded-lg py-1.5 px-2 text-xs font-bold text-center text-slate-300";
+        setCheckByItemName("Foto Drop Inicio-Fin", true);
+      }
+    }
+
+    // === CÁLCULO DE PROGRESO DE LA PLANTILLA ===
+    function actualizarProgreso() {
+      const texto = (document.getElementById('text-main').value || "").toUpperCase();
+      const contieneMesh = texto.includes("MESH INALAMBRICO") || texto.includes("MESH + CABLEADO");
+
+      let itemsCompletados = 0;
+      let itemsTotales = 0;
+
+      // 1. Checkboxes
+      ITEMS_EVIDENCIA.forEach(item => {
+        // Si no tiene Mesh configurado, la foto Mesh se omite de los requerimientos totales
+        if (!contieneMesh && item.name === "Foto Mesh") {
+          return;
+        }
+        itemsTotales++;
+        if (state.evidencias[item.name]) {
+          itemsCompletados++;
+        }
+      });
+
+      // 2. Parámetros e Inputs de texto mandatorios (5 estándar o 7 si incluye MESH)
+      const camposMandatorios = ['input-pot-cto', 'input-pot-ont', 'input-sn-ont', 'input-id-ont'];
+      if (contieneMesh) {
+        camposMandatorios.push('input-mesh-mac', 'input-mesh-sn');
+      }
+
+      camposMandatorios.forEach(id => {
+        itemsTotales++;
+        if (document.getElementById(id).value.trim() !== "") {
+          itemsCompletados++;
+        }
+      });
+
+      // Campo de cable drop interactivo cuenta como 1 item
+      itemsTotales++;
+      if (document.getElementById('input-drop-ini').value.trim() !== "" && document.getElementById('input-drop-fin').value.trim() !== "") {
+        itemsCompletados++;
+      }
+
+      const porcentaje = itemsTotales > 0 ? Math.min(Math.round((itemsCompletados / itemsTotales) * 100), 100) : 0;
+
+      // Actualizar UI
+      document.getElementById('lbl-progreso-porcentaje').textContent = `Progreso: ${porcentaje}%`;
+      document.getElementById('bar-progreso').style.width = `${porcentaje}%`;
+    }
+
+    // === ACCIONES GENERALES DE LOS BOTONES ===
+
+    // 1. Limpiar pantalla
+    function limpiarTodo() {
+      // Inputs de texto
+      document.getElementById('text-main').value = '';
+      document.getElementById('input-sn-ont').value = '';
+      document.getElementById('input-id-ont').value = '';
+      document.getElementById('input-mesh-mac').value = '';
+      document.getElementById('input-mesh-sn').value = '';
+      document.getElementById('input-pot-cto').value = '';
+      document.getElementById('input-pot-ont').value = '';
+      document.getElementById('input-drop-ini').value = '';
+      document.getElementById('input-drop-fin').value = '';
+
+      // Ocultar Badges
+      document.getElementById('badge-pot-cto').classList.add('hidden');
+      document.getElementById('badge-pot-ont').classList.add('hidden');
+      document.getElementById('badge-drop-resultado').textContent = "0 m";
+      document.getElementById('badge-drop-resultado').className = "flex-grow bg-slate-950 border border-slate-800 rounded-lg py-1.5 px-2 text-xs font-bold text-center text-slate-400";
+      
+      document.getElementById('txt-degradacion-valor').textContent = "-- dBm";
+      document.getElementById('txt-degradacion-comentario').textContent = "Ingrese ambas potencias para calcular la atenuación de la fibra.";
+      document.getElementById('txt-degradacion-comentario').className = "text-xs text-slate-500 mt-1.5 italic leading-relaxed";
+
+      // Resetear checkboxes del checklist
+      ITEMS_EVIDENCIA.forEach((item, index) => {
+        state.evidencias[item.name] = false;
+        const checkbox = document.getElementById(`chk-${index}`);
+        if (checkbox) checkbox.checked = false;
+        
+        const div = document.querySelector(`[data-item="${item.name}"]`);
+        if (div) {
+          div.className = `checkbox-item flex items-center justify-between p-2.5 rounded-lg border border-slate-700/60 select-none cursor-pointer`;
+          
+          if (item.type === 'cto') div.classList.add('bg-amber-500/10', 'border-l-4', 'border-amber-500', 'text-amber-200');
+          else if (item.type === 'especial') div.classList.add('bg-slate-500/10', 'border-l-4', 'border-slate-500', 'text-slate-300');
+          else div.classList.add('bg-emerald-500/10', 'border-l-4', 'border-emerald-500', 'text-emerald-200');
+        }
+      });
+
+      // Reset de estado
+      Object.keys(state.extraidos).forEach(key => state.extraidos[key] = "");
+      document.getElementById('txt-tecnico-label').textContent = "S/N Detectado";
+      
+      actualizarProgreso();
+      mostrarToast("Limpieza Exitosa", "Todos los campos de la interfaz han sido reiniciados.", "info");
+    }
+
+    // 2. Copiar evidencias faltantes al portapapeles
+    function copiarFaltantes() {
+      const texto = (document.getElementById('text-main').value || "").toUpperCase();
+      const contieneMesh = texto.includes("MESH INALAMBRICO") || texto.includes("MESH + CABLEADO");
+
+      const faltantes = [];
+      ITEMS_EVIDENCIA.forEach(item => {
+        if (!contieneMesh && item.name === "Foto Mesh") {
+          return;
+        }
+        if (!state.evidencias[item.name]) {
+          let cleanName = item.name;
+          if (cleanName.startsWith("F.")) {
+            cleanName = cleanName.replace("F.", "Foto ");
+          }
+          faltantes.append ? faltantes.append(cleanName) : faltantes.push(cleanName);
+        }
+      });
+
+      // Verificar campos de cable drop en la verificación
+      const dropIni = document.getElementById('input-drop-ini').value.trim();
+      const dropFin = document.getElementById('input-drop-fin').value.trim();
+      if (!dropIni || !dropFin) {
+        faltantes.push("Medición Cable Drop (Inicio/Fin)");
+      }
+
+      let resumen = "";
+      if (faltantes.length > 0) {
+        resumen = "⚠️ EVIDENCIAS FALTANTES:\n" + faltantes.map(f => `▫️ ${f}`).join("\n");
+      } else {
+        resumen = "✅ ¡Excelente! Todos los ítems de control están marcados como OK.";
+      }
+
+      // Copiar a portapapeles utilizando el fallback seguro
+      copiarPortapapelesSeguro(resumen);
+      mostrarToast("Copiado con Éxito", "El listado de evidencias faltantes se copió al portapapeles.", "success");
+    }
+
+    // Helper de portapapeles universal compatible con iframe
+    function copiarPortapapelesSeguro(text) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      // Evitar scroll de pantalla
+      textArea.style.top = "0";
+      textArea.style.left = "0";
+      textArea.style.position = "fixed";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        console.error('No se pudo copiar de forma nativa', err);
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // === NOTIFICACIÓN DIRECTA A TELEGRAM (RECHAZOS) ===
+    async function enviarTelegramRechazo() {
+      const configs = getConfigs();
+      const tecnico = state.extraidos.tecnico;
+      
+      if (!tecnico) {
+        mostrarToast("Falta Técnico", "Para notificar, es mandatorio extraer o ingresar el nombre del Técnico en la plantilla.", "error");
+        return;
+      }
+
+      // Buscar el ID del grupo asociado al Técnico
+      const chatGroupId = TECNICOS_GRUPO_MOCK[tecnico] || "-1001234567890"; // Grupo simulado por defecto
+      
+      const texto = (document.getElementById('text-main').value || "").toUpperCase();
+      const contieneMesh = texto.includes("MESH INALAMBRICO") || texto.includes("MESH + CABLEADO");
+
+      // Recopilar evidencias faltantes
+      const faltantes = [];
+      ITEMS_EVIDENCIA.forEach(item => {
+        if (!contieneMesh && item.name === "Foto Mesh") return;
+        if (!state.evidencias[item.name]) {
+          let cleanName = item.name.startsWith("F.") ? item.name.replace("F.", "Foto ") : item.name;
+          faltantes.push(cleanName);
+        }
+      });
+
+      const dropIni = document.getElementById('input-drop-ini').value.trim();
+      const dropFin = document.getElementById('input-drop-fin').value.trim();
+      if (!dropIni || !dropFin) {
+        faltantes.push("Medición Cable Drop (Inicio/Fin)");
+      }
+
+      if (faltantes.length === 0) {
+        mostrarToast("Sin Faltantes", "La instalación está completa. ¡No hay evidencias que subsanar!", "info");
+        return;
+      }
+
+      // Congelar botón para evitar clics múltiples (Thread simulation)
+      const btnNotificar = document.getElementById('btn-notificar');
+      btnNotificar.disabled = true;
+      btnNotificar.classList.add('opacity-50', 'cursor-not-allowed');
+      btnNotificar.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Enviando...`;
+
+      // Crear mensaje estructurado en HTML compatible con Telegram
+      let mensajeHtml = `<b>⚠️ EVIDENCIAS FALTANTES / OBSERVA</b>\n\n`;
+      mensajeHtml += `<b>Técnico:</b> ${tecnico}\n`;
+      if (state.extraidos.codigo) {
+        mensajeHtml += `<b>Orden / Código:</b> ${state.extraidos.codigo}\n`;
+      }
+      if (state.extraidos.cliente) {
+        mensajeHtml += `<b>Cliente:</b> ${state.extraidos.cliente}\n`;
+      }
+      mensajeHtml += `\n<b>Debe subsanar las siguientes evidencias a la brevedad:</b>\n`;
+      mensajeHtml += faltantes.map(f => `▫️ <b>${f}</b>`).join("\n");
+      mensajeHtml += `\n\n<i>Notificación automática del Sistema de Validación Web</i>`;
+
+      try {
+        const token = configs.telegramToken;
+        const url = `https://api.telegram.org/bot${token}/sendMessage`;
+        
+        // Simulación offline si no hay token real o de prueba, para que no falle el flujo
+        if (token.startsWith("Tu Bot") || !token) {
+          throw new Error("Token de Telegram predeterminado detectado. Configure uno real en el panel Config.");
+        }
+
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatGroupId,
+            text: mensajeHtml,
+            parse_mode: 'HTML'
+          })
+        });
+
+        const resData = await response.json();
+        if (resData.ok) {
+          mostrarToast("Notificación Enviada", `Telegram enviado con éxito al grupo del técnico ${tecnico}.`, "success");
+          
+          // Registrar también en la pestaña RECHAZADO mediante Apps Script si está disponible
+          registrarRechazoEnGoogleSheets(faltantes.join("; "));
+        } else {
+          throw new Error(resData.description || "Error de la API de Telegram");
+        }
+
+      } catch (err) {
+        console.warn("Telegram alterno/Simulado:", err.message);
+        // Fallback Simulador Interactivo
+        mostrarModalResumenTelegram(tecnico, chatGroupId, mensajeHtml);
+      } finally {
+        // Restaurar botón
+        btnNotificar.disabled = false;
+        btnNotificar.classList.remove('opacity-50', 'cursor-not-allowed');
+        btnNotificar.innerHTML = `<i class="fa-solid fa-bell"></i> Notificar`;
+      }
+    }
+
+    // Modal de Resumen / Simulación si falla la red de Telegram
+    function mostrarModalResumenTelegram(tecnico, grupo, mensaje) {
+      const modal = document.createElement('div');
+      modal.className = "fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50";
+      modal.innerHTML = `
+        <div class="bg-slate-800 rounded-2xl max-w-md w-full border border-slate-700 shadow-2xl overflow-hidden">
+          <div class="bg-red-600 px-5 py-4 flex justify-between items-center text-white">
+            <h3 class="font-bold flex items-center gap-2 text-md">
+              <i class="fa-solid fa-paper-plane animate-bounce"></i> Simulación Telegram (Modo de Respaldo)
+            </h3>
+            <button onclick="this.closest('.fixed').remove()" class="text-white hover:text-red-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+          </div>
+          <div class="p-5 space-y-3 text-xs">
+            <p class="text-slate-400">No se pudo enviar directo por API de Telegram (CORS o Token Predeterminado). Se generó la notificación del Técnico para copia manual:</p>
+            <div class="bg-slate-900 border border-slate-700/60 p-3.5 rounded-xl font-mono text-slate-200 whitespace-pre-wrap max-h-[220px] overflow-y-auto select-all">${mensaje.replace(/<[^>]*>/g, '')}</div>
+            <p class="text-[10px] text-amber-400 font-semibold"><i class="fa-solid fa-circle-info"></i> El texto superior ya ha sido formateado sin etiquetas HTML.</p>
+          </div>
+          <div class="bg-slate-900/60 p-4 border-t border-slate-700/60 flex justify-end gap-2">
+            <button onclick="copiarTextoSimulado(this)" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-lg text-xs hover:bg-emerald-500 transition">Copiar Mensaje</button>
+            <button onclick="this.closest('.fixed').remove()" class="bg-slate-800 text-slate-300 font-bold px-4 py-2 rounded-lg text-xs hover:bg-slate-750 transition">Cerrar</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function copiarTextoSimulado(btn) {
+      const pre = btn.closest('.bg-slate-800').querySelector('.whitespace-pre-wrap');
+      copiarPortapapelesSeguro(pre.textContent);
+      btn.textContent = "¡Copiado!";
+      btn.className = "bg-emerald-700 text-slate-200 font-bold px-4 py-2 rounded-lg text-xs cursor-default";
+      mostrarToast("Copiado", "Mensaje listo para enviar por chat.", "success");
+    }
+
+    // === INTEGRACIÓN DE DATOS CON GOOGLE SHEETS ===
+    async function guardarFichaGoogleSheets() {
+      const configs = getConfigs();
+      
+      // Validaciones previas de campos requeridos
+      const cod = state.extraidos.codigo;
+      const clie = state.extraidos.cliente;
+      const dni = state.extraidos.dni;
+      const ctoVal = state.extraidos.cto;
+      const pCto = document.getElementById('input-pot-cto').value.trim();
+      const pOnt = document.getElementById('input-pot-ont').value.trim();
+      const snVal = document.getElementById('input-sn-ont').value.trim();
+      const idVal = document.getElementById('input-id-ont').value.trim();
+
+      const faltantesCriticos = [];
+      if (!cod) faltantesCriticos.push("Código");
+      if (!clie) faltantesCriticos.push("Cliente");
+      if (!dni) faltantesCriticos.push("DNI");
+      if (!ctoVal) faltantesCriticos.push("CTO");
+      if (!pCto) faltantesCriticos.push("Potencia CTO");
+      if (!pOnt) faltantesCriticos.push("Potencia ONT");
+      if (!snVal) faltantesCriticos.push("SN ONT");
+      if (!idVal) faltantesCriticos.push("ID ONT");
+
+      if (faltantesCriticos.length > 0) {
+        mostrarToast("Campos Requeridos", `Es necesario completar: ${faltantesCriticos.join(', ')}`, "error");
+        return;
+      }
+
+      // Preparar data estructurada para enviar
+      const usuario = "WENDY"; // Auto detectado por defecto o preestablecido
+      const fecha = obtenerFechaHoraActual();
+      const degradacion = document.getElementById('txt-degradacion-valor').textContent.replace(' dBm', '');
+      const meshMac = document.getElementById('input-mesh-mac').value;
+      const meshSn = document.getElementById('input-mesh-sn').value;
+
+      const dataRow = [
+        cod, clie, dni, state.extraidos.plan || "N/A", ctoVal, state.extraidos.puerto || "N/A",
+        pCto, pOnt, degradacion, snVal, idVal, meshMac, meshSn, state.extraidos.tecnico || "N/A",
+        usuario, fecha
+      ];
+
+      // Si no hay Apps Script configurado, se guardará en memoria/simulación interactiva local
+      if (!configs.appscriptUrl) {
+        mostrarModalSimulacionFila("Ficha de Instalación (Data)", ["CODIGO", "CLIENTE", "DNI", "PLAN", "CTO", "PUERTO", "P_CTO", "P_ONT", "DEGRADACION", "SN_ONT", "ID_ONT", "MESH_MAC", "MESH_SN", "TECNICO", "USUARIO", "FECHA"], dataRow);
+        return;
+      }
+
+      try {
+        mostrarToast("Guardando", "Enviando datos a Google Sheets...", "info");
+        const res = await fetch(configs.appscriptUrl, {
+          method: 'POST',
+          mode: 'no-cors', // Evitar bloqueos CORS por políticas de Google Sheets
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheetId: configs.sheetId,
+            sheetName: configs.worksheetName,
+            data: dataRow
+          })
+        });
+
+        mostrarToast("Ficha Guardada", "Datos enviados con éxito a tu Google Sheet.", "success");
+        limpiarTodo();
+      } catch (err) {
+        mostrarToast("Error de Envío", "No se pudo comunicar con Google Sheets. Mostrando respaldo...", "error");
+        mostrarModalSimulacionFila("Ficha de Instalación (Data)", ["CODIGO", "CLIENTE", "DNI", "PLAN", "CTO", "PUERTO", "P_CTO", "P_ONT", "DEGRADACION", "SN_ONT", "ID_ONT", "MESH_MAC", "MESH_SN", "TECNICO", "USUARIO", "FECHA"], dataRow);
+      }
+    }
+
+    // Registrar rechazos en hoja RECHAZADO
+    async function registrarRechazoEnGoogleSheets(subt_estado) {
+      const configs = getConfigs();
+      if (!configs.appscriptUrl) return;
+
+      const fecha = obtenerFechaHoraActual();
+      const dataRow = [
+        fecha, 
+        state.extraidos.codigo || "N/A", 
+        state.extraidos.cliente || "N/A", 
+        state.extraidos.dni || "N/A",
+        state.extraidos.tecnico || "N/A", 
+        "WENDY", 
+        subt_estado, 
+        "PENDIENTE"
+      ];
+
+      try {
+        await fetch(configs.appscriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheetId: configs.sheetId,
+            sheetName: "RECHAZADO",
+            data: dataRow
+          })
+        });
+      } catch (e) {
+        console.warn("Fallo registro silencioso de rechazo");
+      }
+    }
+
+    // === MODAL PARA MOSTRAR LA FILA DE DATOS CUANDO NO HAY APPSCRIPT URL ===
+    function mostrarModalSimulacionFila(tituloSheet, headers, dataRow) {
+      const div = document.createElement('div');
+      div.className = "fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50";
+      
+      let rowsHtml = '';
+      headers.forEach((h, i) => {
+        rowsHtml += `
+          <div class="grid grid-cols-12 gap-2 border-b border-slate-700/50 py-1.5">
+            <span class="col-span-4 font-bold text-slate-400 text-[10px] uppercase truncate">${h}:</span>
+            <span class="col-span-8 font-mono text-slate-200 truncate select-all">${dataRow[i] || '-'}</span>
+          </div>
+        `;
+      });
+
+      div.innerHTML = `
+        <div class="bg-slate-800 rounded-2xl max-w-md w-full border border-slate-700 shadow-2xl overflow-hidden">
+          <div class="bg-emerald-600 px-5 py-4 flex justify-between items-center text-white">
+            <h3 class="font-bold flex items-center gap-2 text-md">
+              <i class="fa-solid fa-database"></i> Registro Local Simulado
+            </h3>
+            <button onclick="this.closest('.fixed').remove()" class="text-white hover:text-emerald-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+          </div>
+          <div class="p-5 space-y-3 text-xs">
+            <p class="text-slate-400">Como aún no has enlazado el puente de <b>Google Apps Script</b> (Configuración), hemos simulado el guardado. Aquí está la fila estructurada para tu base de datos:</p>
+            <div class="bg-slate-900 p-3 rounded-xl max-h-[220px] overflow-y-auto border border-slate-750">
+              ${rowsHtml}
+            </div>
+            <p class="text-[10px] text-amber-400 font-semibold leading-tight"><i class="fa-solid fa-circle-info"></i> Puedes configurar el puente de forma automática en el botón de "Config".</p>
+          </div>
+          <div class="bg-slate-900/60 p-4 border-t border-slate-700/60 flex justify-end gap-2">
+            <button onclick="copiarFilaCSV('${dataRow.join('\t')}', this)" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-lg text-xs hover:bg-emerald-500 transition">Copiar Fila (Tabulada)</button>
+            <button onclick="this.closest('.fixed').remove()" class="bg-slate-800 text-slate-300 font-bold px-4 py-2 rounded-lg text-xs hover:bg-slate-750 transition">Cerrar</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(div);
+    }
+
+    function copiarFilaCSV(csvData, btn) {
+      copiarPortapapelesSeguro(csvData);
+      btn.textContent = "¡Copiado!";
+      btn.className = "bg-emerald-700 text-slate-200 font-bold px-4 py-2 rounded-lg text-xs cursor-default";
+      mostrarToast("Fila Copiada", "Fila tabulada copiada. Puedes pegarla directo en Excel o Sheets.", "success");
+    }
+
+    // === GESTIÓN DE INCIDENCIAS (SIN COBERTURA / FACILIDADES) ===
+    function abrirModalIncidencia() {
+      document.getElementById('modal-incidencia').classList.remove('hidden');
+    }
+
+    function cerrarModalIncidencia() {
+      document.getElementById('modal-incidencia').classList.add('hidden');
+      // Reset campos incidencia
+      document.getElementById('inc-coordenadas').value = '';
+      document.getElementById('inc-latitud').value = '';
+      document.getElementById('inc-longitud').value = '';
+      document.getElementById('inc-observaciones').value = '';
+    }
+
+    function procesarCoordenadasExtraidas(val) {
+      if (val.includes(",")) {
+        const partes = val.split(",");
+        if (partes.length >= 2) {
+          document.getElementById('inc-latitud').value = partes[0].trim();
+          document.getElementById('inc-longitud').value = partes[1].trim();
+        }
+      }
+    }
+
+    async function guardarIncidencia() {
+      const configs = getConfigs();
+      const tipo = document.querySelector('input[name="incidencia-tipo"]:checked').value;
+      const coordenadas = document.getElementById('inc-coordenadas').value.trim();
+      const lat = document.getElementById('inc-latitud').value.trim();
+      const lon = document.getElementById('inc-longitud').value.trim();
+      const obs = document.getElementById('inc-observaciones').value.trim();
+
+      if (!coordenadas || !lat || !lon) {
+        mostrarToast("Coordenadas Requeridas", "Debe ingresar coordenadas válidas (Latitud y Longitud).", "error");
+        return;
+      }
+
+      // Nombre marcador
+      const nombreMarcador = tipo;
+      const rowData = [nombreMarcador, lon, lat, obs || "S/N Obs"];
+
+      if (!configs.appscriptUrl) {
+        // Simulación offline
+        mostrarModalSimulacionFila(`Incidencia (${tipo})`, ["NOMBRE_MARCADOR", "LONGITUD", "LATITUD", "OBSERVACIONES"], rowData);
+        cerrarModalIncidencia();
+        return;
+      }
+
+      try {
+        mostrarToast("Guardando", "Registrando incidencia en Google Sheets...", "info");
+        await fetch(configs.appscriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheetId: configs.sheetId,
+            sheetName: tipo,
+            data: rowData
+          })
+        });
+
+        mostrarToast("Incidencia Registrada", `Datos guardados exitosamente en la pestaña ${tipo}.`, "success");
+        cerrarModalIncidencia();
+      } catch (err) {
+        mostrarToast("Error al guardar", "No se pudo comunicar con Google Sheets.", "error");
+      }
+    }
+
+    // === GESTIÓN DE CONFIGURACIÓN ===
+    function abrirModalConfiguracion() {
+      const configs = getConfigs();
+      document.getElementById('cfg-appscript-url').value = configs.appscriptUrl || '';
+      document.getElementById('cfg-sheet-id').value = configs.sheetId || '';
+      document.getElementById('cfg-telegram-token').value = configs.telegramToken || '';
+      document.getElementById('modal-configuracion').classList.remove('hidden');
+    }
+
+    function cerrarModalConfiguracion() {
+      document.getElementById('modal-configuracion').classList.add('hidden');
+    }
+
+    function toggleInstruccionesAppsScript() {
+      const div = document.getElementById('inst-detalle');
+      const arrow = document.getElementById('inst-arrow');
+      if (div.classList.contains('hidden')) {
+        div.classList.remove('hidden');
+        arrow.classList.add('rotate-180');
+      } else {
+        div.classList.add('hidden');
+        arrow.classList.remove('rotate-180');
+      }
+    }
+
+    function guardarConfiguracion() {
+      const appscriptUrl = document.getElementById('cfg-appscript-url').value.trim();
+      const sheetId = document.getElementById('cfg-sheet-id').value.trim();
+      const telegramToken = document.getElementById('cfg-telegram-token').value.trim();
+
+      const nuevasConfigs = {
+        appscriptUrl,
+        sheetId: sheetId || DEFAULT_CONFIGS.sheetId,
+        worksheetName: "Data",
+        telegramToken: telegramToken || DEFAULT_CONFIGS.telegramToken
+      };
+
+      localStorage.setItem('validador_config', JSON.stringify(nuevasConfigs));
+      cerrarModalConfiguracion();
+      mostrarToast("Configuración Guardada", "Los tokens de integración han sido actualizados localmente.", "success");
+    }
+
+    // === HERRAMIENTAS AUXILIARES / UTILITARIOS ===
+    
+    // Obtener fecha y hora en formato D/M/A H:M
+    function obtenerFechaHoraActual() {
+      const hoy = new Date();
+      const d = String(hoy.getDate()).padStart(2, '0');
+      const m = String(hoy.getMonth() + 1).padStart(2, '0');
+      const a = hoy.getFullYear();
+      const hrs = String(hoy.getHours()).padStart(2, '0');
+      const mins = String(hoy.getMinutes()).padStart(2, '0');
+      return `${d}/${m}/${a} ${hrs}:${mins}`;
+    }
+
+    // Pegar plantilla de ejemplo predeterminada para pruebas rápidas
+    function copiarPlantillaEjemplo() {
+      const plantilla = `CODIGO: 8472910\nCLIENTE: JUAN PEREZ\nDNI: 72819384\nPLAN CONTRATADO: 300 MBPS WIN PLUS\nCTO: B-CTO-04\nPUERTO: 08\nSN DE LA ONT: HWTC12345678\nID DE LA ONT: ONT_HW_08\nTECNICO: CARLOS GOMEZ\nMETRAJE: 120 METROS\nMESH MAC: 00:1A:2B:3C:4D:5E\nMESH SN: MS1234567890`;
+      document.getElementById('text-main').value = plantilla;
+      parsearPlantilla(plantilla);
+      actualizarProgreso();
+      mostrarToast("Plantilla Pegada", "Se ha cargado un caso de prueba para verificar las validaciones del sistema.", "info");
+    }
+
+    // Mostrar notificaciones Toast personalizadas dentro del canvas/iframe
+    function mostrarToast(titulo, mensaje, tipo = "info") {
+      const container = document.getElementById('toast-container');
+      
+      let bgStyle = "bg-slate-800 border-slate-700 text-slate-100";
+      let icon = '<i class="fa-solid fa-circle-info text-blue-400"></i>';
+      
+      if (tipo === "success") {
+        bgStyle = "bg-slate-900 border-emerald-500/50 text-emerald-100";
+        icon = '<i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>';
+      } else if (tipo === "error") {
+        bgStyle = "bg-slate-900 border-red-500/50 text-red-100";
+        icon = '<i class="fa-solid fa-triangle-exclamation text-red-400 text-base"></i>';
+      } else if (tipo === "warn") {
+        bgStyle = "bg-slate-900 border-amber-500/50 text-amber-100";
+        icon = '<i class="fa-solid fa-circle-exclamation text-amber-400 text-base"></i>';
+      }
+
+      const toast = document.createElement('div');
+      toast.className = `p-4 rounded-xl border shadow-2xl flex items-start gap-3 max-w-sm w-full pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 ${bgStyle}`;
+      toast.innerHTML = `
+        <div class="mt-0.5">${icon}</div>
+        <div class="flex-grow">
+          <h4 class="text-xs font-bold uppercase tracking-wider">${titulo}</h4>
+          <p class="text-[11px] leading-relaxed mt-0.5 text-slate-300">${mensaje}</p>
+        </div>
+        <button onclick="this.closest('.p-4').remove()" class="text-slate-500 hover:text-slate-300"><i class="fa-solid fa-xmark text-xs"></i></button>
+      `;
+
+      container.appendChild(toast);
+      
+      // Animación de entrada
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 50);
+
+      // Desvanecimiento automático después de 5 segundos
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]');
+        setTimeout(() => toast.remove(), 300);
+      }, 5000);
+    }
+  </script>
+</body>
+</html>
